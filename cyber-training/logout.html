@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Confirm Logout</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#052e16;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.logout-box,
+.loading-screen{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+font-size:20px;
+}
+
+.logout-box{
+background:white;
+color:#111827;
+padding:40px;
+border-radius:18px;
+box-shadow:0 10px 35px rgba(0,0,0,0.35);
+width:360px;
+text-align:center;
+}
+
+.logout-box h1{
+color:#166534;
+font-size:30px;
+margin:0 0 10px;
+}
+
+.logout-box p{
+color:#4b5563;
+font-size:17px;
+line-height:1.5;
+margin-bottom:25px;
+}
+
+.actions{
+display:flex;
+gap:14px;
+width:100%;
+}
+
+button{
+border:none;
+border-radius:8px;
+padding:12px 18px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+width:100%;
+}
+
+.yes-button{
+background:#166534;
+color:white;
+}
+
+.yes-button:hover{
+background:#15803d;
+}
+
+.no-button{
+background:#e5e7eb;
+color:#111827;
+}
+
+.no-button:hover{
+background:#d1d5db;
+}
+
+.loading-screen{
+display:none;
+color:white;
+}
+
+.spinner{
+border:6px solid #14532d;
+border-top:6px solid #86efac;
+border-radius:50%;
+width:50px;
+height:50px;
+animation:spin 1s linear infinite;
+margin-bottom:15px;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="logout-box" id="confirmBox">
+<h1>Log out?</h1>
+<p>Are you sure you want to log out?</p>
+<div class="actions">
+<button type="button" class="no-button" onclick="cancelLogout()">No</button>
+<button type="button" class="yes-button" onclick="confirmLogout()">Yes</button>
+</div>
+</div>
+
+<div class="loading-screen" id="loading">
+<div class="spinner"></div>
+<p>Logging you out...</p>
+</div>
+
+<script src="learner-storage.js"></script>
+<script>
+function confirmLogout(){
+let params = new URLSearchParams(window.location.search);
+let isAdminLogout = params.get("mode") === "admin";
+
+if(isAdminLogout){
+sessionStorage.removeItem("adminLoggedIn");
+}
+else{
+learnerStorage.logoutLearner();
+}
+
+document.getElementById("confirmBox").style.display = "none";
+document.getElementById("loading").style.display = "flex";
+
+setTimeout(function(){
+window.location.href = "index.html";
+}, 1500);
+}
+
+function cancelLogout(){
+if(document.referrer){
+history.back();
+}
+else{
+let params = new URLSearchParams(window.location.search);
+window.location.href = params.get("mode") === "admin" ? "admin-dashboard.html" : "dashboard.html";
+}
+}
+</script>
+
+</body>
+</html>
+

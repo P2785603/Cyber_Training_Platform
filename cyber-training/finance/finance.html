@@ -1,0 +1,308 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<title>Finance Cybersecurity Training</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;}
+.header{background:#ca8a04;color:white;padding:20px 50px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000;}
+.header h1{margin:0;}
+.header a{color:white;text-decoration:none;font-weight:bold;}
+.header a:hover{text-decoration:underline;text-underline-offset:6px;}
+.home-icon{display:flex;align-items:center;line-height:1;position:relative;padding-bottom:6px;} .home-icon::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:white;border-radius:2px;opacity:0;transition:0.2s;} .home-icon:hover::after{opacity:1;}
+.nav{display:flex;gap:25px;align-items:center;}
+.container{width:85%;max-width:1000px;margin:40px auto;}
+.intro{background:white;padding:30px;border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1);margin-bottom:30px;}
+.summary-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;}
+.signal{background:#f8fafc;border-left:5px solid #ca8a04;border-radius:10px;padding:14px;}
+.signal strong{display:block;color:#ca8a04;font-size:14px;margin-bottom:6px;}
+.signal span{font-weight:bold;color:#111827;}
+.signal.low-risk{border-left-color:#16a34a;background:#f0fdf4;}
+.signal.medium-risk{border-left-color:#f97316;background:#fff7ed;}
+.signal.high-risk{border-left-color:#dc2626;background:#fef2f2;}
+.signal.not-assessed{border-left-color:#6b7280;background:#f9fafb;}
+.signal.low-risk strong,.signal.low-risk span{color:#166534;}
+.signal.medium-risk strong,.signal.medium-risk span{color:#9a3412;}
+.signal.high-risk strong,.signal.high-risk span{color:#991b1b;}
+.signal.not-assessed strong,.signal.not-assessed span{color:#374151;}
+.reset-button{background:#9ca3af;color:white;border:none;padding:10px 18px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px;}
+.reset-button:hover{background:#6b7280;text-decoration:underline;text-underline-offset:5px;}
+.module{background:white;padding:20px 25px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,0.08);margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
+.module.score-red{background:#fee2e2;border-left:6px solid #dc2626;}
+.module.score-orange{background:#ffedd5;border-left:6px solid #f97316;}
+.module.score-green{background:#dcfce7;border-left:6px solid #16a34a;}
+.module h3{margin:0;color:#ca8a04;}
+.right{display:grid;grid-template-columns:145px 140px 140px;gap:15px;align-items:center;}
+.percent,.score,.assessment-status{font-weight:bold;color:#ca8a04;background:#f3f4f6;padding:8px 14px;border-radius:20px;white-space:nowrap;text-align:center;box-sizing:border-box;}
+.percent{background:#fef9c3;}
+.start{text-decoration:none;background:#ca8a04;color:white;padding:10px 18px;border-radius:8px;text-align:center;box-sizing:border-box;}
+#assessmentModule .score{grid-column:2;}
+#assessmentModule .start{grid-column:3;}
+.start:hover{text-decoration:underline;text-underline-offset:5px;}
+.locked-assessment{background:#9ca3af;cursor:not-allowed;}
+.modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,0.55);display:none;justify-content:center;align-items:center;z-index:9999;padding:20px;}
+.modal-box{background:white;width:100%;max-width:460px;border-radius:16px;box-shadow:0 18px 45px rgba(0,0,0,0.28);padding:28px;}
+.modal-box h2{margin:0 0 10px;color:#ca8a04;}
+.modal-box p{margin:0 0 24px;color:#374151;font-size:16px;line-height:1.6;}
+.modal-actions{display:flex;gap:14px;justify-content:flex-end;}
+.modal-button{border:none;border-radius:8px;padding:12px 20px;font-size:16px;font-weight:bold;cursor:pointer;}
+.modal-cancel{background:#e5e7eb;color:#111827;}
+.modal-cancel:hover{background:#d1d5db;}
+.modal-confirm{background:#dc2626;color:white;}
+.modal-confirm:hover{background:#b91c1c;}
+@media(max-width:800px){
+.summary-panel{grid-template-columns:repeat(2,1fr);}
+.module{align-items:flex-start;flex-direction:column;}
+.right{display:flex;flex-wrap:wrap;gap:10px;}
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>Finance Cybersecurity Training</h1>
+<div class="nav">
+<a href="../dashboard.html"><span class="home-icon" title="Homepage" aria-label="Homepage"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6h-6v6H3.5a.5.5 0 0 1-.5-.5v-9.7z" fill="currentColor"/></svg></span></a>
+<a href="../logout.html">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<div class="intro">
+<h2>Finance Training Pathway</h2>
+<p>This training pathway is designed for finance staff and focuses on protecting payments, payroll, supplier information, financial data and banking systems from cyber-enabled fraud.</p>
+<div class="summary-panel">
+<div class="signal"><strong>Modules</strong><span>10 Topics</span></div>
+<div class="signal"><strong>Assessment</strong><span id="pathwayAssessmentStatus">Not Started</span></div>
+<div class="signal not-assessed" id="pathwayRiskBox"><strong>Risk Level</strong><span id="pathwayRisk">Not Assessed</span></div>
+<div class="signal"><strong>Progress</strong><span id="pathwayProgress">0% Complete</span></div>
+</div>
+<button type="button" class="reset-button" onclick="resetFinanceProgress()">Reset Finance Progress</button>
+</div>
+
+<div id="moduleList"></div>
+
+<div class="module" id="assessmentModule">
+<h3>Assessment</h3>
+<div class="right">
+<span class="score" id="assessmentScore">Score: -</span>
+<a href="finance-assessment.html" class="start" id="assessmentButton">Start</a>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="resetModal">
+<div class="modal-box">
+<h2>Reset Finance progress?</h2>
+<p>This will remove all Finance module scores, case study scores and assessment results. This action cannot be undone.</p>
+<div class="modal-actions">
+<button type="button" class="modal-button modal-cancel" onclick="closeResetModal()">No, keep progress</button>
+<button type="button" class="modal-button modal-confirm" onclick="confirmFinanceReset()">Yes, reset</button>
+</div>
+</div>
+</div>
+
+<script src="../learner-storage.js"></script>
+<script>
+const financeModules = [
+["common_threats","Common Cyber Threats"],
+["bec","Business Email Compromise (BEC)"],
+["invoice_payment_fraud","Invoice and Payment Fraud"],
+["phishing_attachments","Phishing and Malicious Attachments"],
+["payroll_security","Payroll Security and Employee Data Protection"],
+["passwords","Passwords, MFA and Account Security"],
+["financial_data_gdpr","Financial Data Handling and GDPR"],
+["ransomware","Ransomware and Malware Awareness"],
+["insider_threats","Insider Threats in Finance"],
+["remote_working","Secure Remote Working for Finance Staff"]
+];
+const caseStudiesUnlockedForReview = false;
+const financeAssessmentUnlockedForScreenshot = false;
+
+const list = document.getElementById("moduleList");
+financeModules.forEach((module, index) => {
+let id = module[0];
+let title = module[1];
+let caseRequired = id !== "common_threats";
+let progressKey = "finance_" + id + "_progress";
+let savedProgress = localStorage.getItem(progressKey) || "0";
+let quizScore = localStorage.getItem("finance_" + id + "_quiz_score");
+let caseScore = localStorage.getItem("finance_" + id + "_case_score");
+let moduleStarted = localStorage.getItem("finance_" + id + "_started") === "true";
+if(!caseRequired){
+localStorage.removeItem("finance_" + id + "_case_score");
+localStorage.removeItem("finance_" + id + "_case_attempts");
+localStorage.removeItem("finance_" + id + "_case_answers");
+caseScore = null;
+}
+let quizPassed = quizScore !== null && Number(quizScore) >= 80;
+let casePassed = caseScore !== null && Number(caseScore) >= 80;
+let completedSections = (quizPassed ? 1 : 0) + (caseRequired && casePassed ? 1 : 0);
+let requiredSections = caseRequired ? 2 : 1;
+let calculatedProgress = "0";
+if(quizPassed){calculatedProgress = caseRequired ? "50" : "100";}
+if(quizPassed && (!caseRequired || casePassed)){calculatedProgress = "100";}
+savedProgress = calculatedProgress;
+localStorage.setItem(progressKey, calculatedProgress);
+let scores = [];
+
+if(quizScore !== null){scores.push(Number(quizScore));}
+if(caseRequired && caseScore !== null){scores.push(Number(caseScore));}
+
+let moduleScoreText = "Score: -";
+let scoreClass = "";
+
+if(!caseRequired && quizScore !== null){
+moduleScoreText = "Score: " + quizScore + "%";
+}
+else if(caseRequired && quizScore !== null && caseScore !== null){
+let moduleScore = Math.round(scores.reduce((total, score) => total + score, 0) / scores.length);
+moduleScoreText = "Score: " + moduleScore + "%";
+}
+
+if(scores.length > 0){
+if(quizPassed && (!caseRequired || casePassed)){scoreClass = " score-green";}
+else if(scores.some(score => score >= 80)){scoreClass = " score-orange";}
+else{scoreClass = " score-red";}
+}
+else if(moduleStarted){scoreClass = " score-red";}
+
+let buttonText = "Start";
+let buttonHref = "finance-module.html?module=" + id;
+
+if(moduleStarted){buttonText = "Continue";}
+
+if(caseRequired && quizPassed && !casePassed){
+buttonText = caseScore === null ? "Start Case" : "Continue";
+buttonHref = "finance-case.html?module=" + id;
+}
+
+if(!quizPassed && quizScore !== null){
+buttonText = "Continue";
+buttonHref = "finance-module.html?module=" + id;
+}
+
+if(quizPassed && (!caseRequired || casePassed)){
+buttonText = "Completed";
+buttonHref = "finance-module.html?module=" + id;
+}
+
+if(caseStudiesUnlockedForReview && caseRequired){
+buttonText = "View Case";
+buttonHref = "finance-case.html?module=" + id;
+}
+
+list.innerHTML +=
+'<div class="module' + scoreClass + '">'
++'<h3>' + (index + 1) + '. ' + title + '</h3>'
++'<div class="right">'
++'<span class="percent">Progress: ' + completedSections + '/' + requiredSections + '</span>'
++'<span class="score">' + moduleScoreText + '</span>'
++'<a href="' + buttonHref + '" class="start">' + buttonText + '</a>'
++'</div></div>';
+});
+
+let assessmentScore = localStorage.getItem("finance_assessment_score");
+let assessmentModule = document.getElementById("assessmentModule");
+let assessmentScoreBox = document.getElementById("assessmentScore");
+let assessmentButton = document.getElementById("assessmentButton");
+let pathwayAssessmentStatus = document.getElementById("pathwayAssessmentStatus");
+let pathwayProgress = document.getElementById("pathwayProgress");
+let totalProgress = financeModules.reduce((total, module) => {
+let id = module[0];
+return total + Number(localStorage.getItem("finance_" + id + "_progress") || "0");
+}, 0);
+pathwayProgress.innerText = Math.round(totalProgress / financeModules.length) + "% Complete";
+updatePathwayRisk();
+let allModulesComplete = financeAssessmentUnlockedForScreenshot || financeModules.every(module => localStorage.getItem("finance_" + module[0] + "_progress") === "100");
+
+if(!allModulesComplete){
+assessmentButton.innerText = "Locked";
+assessmentButton.href = "javascript:void(0)";
+assessmentButton.classList.add("locked-assessment");
+}
+
+if(assessmentScore !== null && allModulesComplete){
+let score = Number(assessmentScore);
+assessmentScoreBox.innerText = "Score: " + score + "%";
+assessmentButton.innerText = "Retake";
+if(score >= 80){
+pathwayAssessmentStatus.innerText = "Passed";
+assessmentModule.classList.add("score-green");
+}
+else{
+pathwayAssessmentStatus.innerText = "Failed";
+assessmentModule.classList.add("score-red");
+}
+}
+
+function resetFinanceProgress(){
+document.getElementById("resetModal").style.display = "flex";
+}
+
+function closeResetModal(){
+document.getElementById("resetModal").style.display = "none";
+}
+
+function confirmFinanceReset(){
+financeModules.forEach(module => {
+let id = module[0];
+localStorage.removeItem("finance_" + id + "_progress");
+localStorage.removeItem("finance_" + id + "_quiz_score");
+localStorage.removeItem("finance_" + id + "_case_score");
+localStorage.removeItem("finance_" + id + "_quiz_attempts");
+localStorage.removeItem("finance_" + id + "_case_attempts");
+localStorage.removeItem("finance_" + id + "_quiz_answers");
+localStorage.removeItem("finance_" + id + "_case_answers");
+localStorage.removeItem("finance_" + id + "_started");
+});
+localStorage.removeItem("finance_assessment_score");
+localStorage.removeItem("finance_assessment_status");
+localStorage.removeItem("finance_assessment_attempts");
+learnerStorage.saveActiveLearnerProgress();
+window.location.reload();
+}
+
+function updatePathwayRisk(){
+let scores = [];
+
+financeModules.forEach(module => {
+let id = module[0];
+let quizScore = localStorage.getItem("finance_" + id + "_quiz_score");
+let caseScore = localStorage.getItem("finance_" + id + "_case_score");
+if(quizScore !== null){scores.push(Number(quizScore));}
+if(id !== "common_threats" && caseScore !== null){scores.push(Number(caseScore));}
+});
+
+let riskBox = document.getElementById("pathwayRiskBox");
+let riskText = document.getElementById("pathwayRisk");
+riskBox.className = "signal not-assessed";
+riskText.innerText = "Not Assessed";
+
+if(scores.length === 0){return;}
+
+let averageScore = Math.round(scores.reduce((total, score) => total + score, 0) / scores.length);
+
+if(averageScore >= 80){
+riskBox.className = "signal low-risk";
+riskText.innerText = "Low Risk";
+}
+else if(averageScore >= 50){
+riskBox.className = "signal medium-risk";
+riskText.innerText = "Medium Risk";
+}
+else{
+riskBox.className = "signal high-risk";
+riskText.innerText = "High Risk";
+}
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

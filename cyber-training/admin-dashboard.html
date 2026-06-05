@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Administrator Dashboard</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#111827;}
+.header{background:#166534;color:white;padding:18px 42px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+.header h1{margin:0;font-size:25px;}
+.header-actions{display:flex;gap:14px;align-items:center;}
+button,.logout{border:none;border-radius:7px;padding:10px 14px;font-size:14px;font-weight:bold;cursor:pointer;text-decoration:none;}
+button{background:#166534;color:white;}
+button:hover{background:#15803d;}
+.delete-button{background:#b91c1c;margin-left:8px;}
+.delete-button:hover{background:#991b1b;}
+.logout{color:white;padding:0;border-radius:0;}
+.logout:hover{text-decoration:underline;text-underline-offset:6px;}
+.container{max-width:1320px;margin:0 auto;padding:30px;}
+.intro{margin:0 0 18px;color:#4b5563;}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.summary{background:white;padding:18px;border-left:5px solid #166534;border-radius:8px;box-shadow:0 3px 10px rgba(15,23,42,0.07);}
+.summary strong{display:block;color:#4b5563;font-size:13px;margin-bottom:8px;}
+.summary span{font-size:26px;font-weight:bold;}
+.panel{background:white;padding:20px;border-radius:8px;box-shadow:0 3px 10px rgba(15,23,42,0.07);margin-bottom:20px;}
+.learner-details-panel{display:none;}
+.learner-details-panel.open{display:block;}
+h2{margin:0 0 16px;font-size:20px;}
+table{width:100%;border-collapse:collapse;}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5e7eb;font-size:14px;}
+th{background:#f8fafc;color:#374151;}
+.badge{display:inline-block;padding:5px 9px;border-radius:18px;font-size:12px;font-weight:bold;background:#e5e7eb;color:#374151;}
+.passed{background:#dcfce7;color:#166534;}
+.attention{background:#fef3c7;color:#92400e;}
+.not-started{background:#e5e7eb;color:#4b5563;}
+.department-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+.department-card{border:1px solid #e5e7eb;border-radius:8px;padding:14px;}
+.department-card h3{margin:0 0 10px;font-size:16px;}
+.department-heading{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;}
+.module-table{margin-top:14px;}
+.module-table th,.module-table td{padding:10px;font-size:13px;}
+.department-summary{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;}
+.department-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.details-toggle{padding:8px 12px;font-size:13px;}
+.module-details{display:none;}
+.module-details.open{display:block;}
+.progress-track{height:9px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:10px 0;}
+.progress-fill{height:100%;background:#16a34a;}
+.small{font-size:13px;color:#4b5563;line-height:1.5;}
+.empty{padding:20px;background:#f8fafc;color:#4b5563;border-radius:8px;}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.58);justify-content:center;align-items:center;padding:20px;z-index:20;}
+.modal.open{display:flex;}
+.modal-box{background:white;width:min(460px,100%);padding:24px;border-radius:8px;box-shadow:0 18px 42px rgba(15,23,42,0.25);}
+.modal-box h2{margin:0 0 10px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+.cancel-button{background:#e5e7eb;color:#111827;}
+.cancel-button:hover{background:#d1d5db;}
+@media(max-width:900px){.summary-grid{grid-template-columns:1fr 1fr;}.container{padding:18px;}table{display:block;overflow-x:auto;}}
+@media(max-width:560px){.summary-grid,.department-grid{grid-template-columns:1fr;}.header{padding:16px 18px;}.header h1{font-size:19px;}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>Administrator Dashboard</h1>
+<div class="header-actions">
+<a class="logout" href="logout.html?mode=admin">Log Out</a>
+</div>
+</div>
+<div class="container">
+<p class="intro">Review learner pathway completion and assessment results saved in this browser prototype.</p>
+<div class="summary-grid">
+<div class="summary"><strong>Registered Learners</strong><span id="totalLearners">0</span></div>
+<div class="summary"><strong>Completed Pathways</strong><span id="completedPathways">0</span></div>
+<div class="summary"><strong>Assessments Passed</strong><span id="passedAssessments">0</span></div>
+<div class="summary"><strong>Learners Needing Attention</strong><span id="attentionLearners">0</span></div>
+</div>
+<div class="panel">
+<h2>Learner Overview</h2>
+<div id="learnerTable"></div>
+</div>
+<div class="panel learner-details-panel" id="learnerDetailsPanel">
+<h2 id="detailTitle">Learner Details</h2>
+<div id="learnerDetails" class="empty">Select a learner to inspect their department progress.</div>
+</div>
+</div>
+<div class="modal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+<div class="modal-box">
+<h2 id="deleteTitle">Delete learner?</h2>
+<p>This will permanently remove <strong id="deleteLearnerName"></strong> and all of their saved progress.</p>
+<div class="modal-actions">
+<button type="button" class="cancel-button" onclick="closeDeleteModal()">Cancel</button>
+<button type="button" class="delete-button" onclick="confirmDeleteLearner()">Delete Learner</button>
+</div>
+</div>
+</div>
+<script src="learner-storage.js"></script>
+<script>
+if(sessionStorage.getItem("adminLoggedIn") !== "true"){
+window.location.href = "index.html";
+}
+
+learnerStorage.saveActiveLearnerProgress();
+
+const adminRoleData = [
+{name:"HR",prefix:"hr",assessment:"hr_assessment_score",modules:["common_threats","social_engineering","gdpr","passwords","software","ransomware","remote_working","incident_reporting","phishing","employee_data"],moduleNames:["Common Cyber Threats","Social Engineering","Data Protection and GDPR Awareness","Password and Authentication Security","Safe Use of HR Software and Cloud Platforms","Ransomware Awareness","Remote Working Security","Incident Reporting Procedures","Phishing and Email Scams","Secure Handling of Employee Data"]},
+{name:"Finance",prefix:"finance",assessment:"finance_assessment_score",modules:["common_threats","bec","invoice_payment_fraud","phishing_attachments","payroll_security","passwords","financial_data_gdpr","ransomware","insider_threats","remote_working"],moduleNames:["Common Cyber Threats","Business Email Compromise","Invoice and Payment Fraud","Phishing and Malicious Attachments","Payroll Security and Employee Data Protection","Passwords, MFA and Account Security","Financial Data Handling and GDPR","Ransomware and Malware Awareness","Insider Threats in Finance","Secure Remote Working for Finance Staff"]},
+{name:"IT",prefix:"IT",assessment:"IT_assessment_score",modules:["common_threats","privileged_phishing","patch_vulnerability","network_monitoring","ransomware_response","pam_passwords","cloud_misconfiguration","malware_endpoint","insider_access","backup_recovery"],moduleNames:["Common Cyber Threats","Phishing and Privileged Account Attacks","Patch Management and Vulnerability Security","Network Security and Monitoring","Ransomware Defence and Incident Response","Secure Passwords and Privileged Access Management","Cloud Security and Misconfiguration Risks","Malware Analysis and Endpoint Security","Insider Threats and Access Abuse","Backup, Recovery and Business Continuity"]},
+{name:"Operations",prefix:"operations",assessment:"operations_assessment_score",modules:["common_threats","phishing_disruption","supplier_fraud","ransomware_continuity","passwords_access","operational_systems","social_engineering","supply_chain","remote_device","incident_reporting"],moduleNames:["Common Cyber Threats","Phishing and Operational Disruption","Business Email and Supplier Fraud","Ransomware and Business Continuity","Passwords and Secure Access","Secure Use of Operational Systems","Social Engineering Awareness","Supply Chain Cybersecurity","Remote Working and Device Security","Incident Reporting and Response"]}
+];
+let pendingDeleteEmail = "";
+let openLearnerEmail = "";
+
+function getRoleProgress(progress, role){
+let completed = 0;
+let attempted = false;
+let totalProgress = 0;
+
+role.modules.forEach(moduleId => {
+let caseRequired = moduleId !== "common_threats";
+let quizScore = progress[role.prefix + "_" + moduleId + "_quiz_score"];
+let caseScore = progress[role.prefix + "_" + moduleId + "_case_score"];
+let quizPassed = quizScore !== undefined && Number(quizScore) >= 80;
+let casePassed = caseScore !== undefined && Number(caseScore) >= 80;
+let moduleProgress = 0;
+
+if(quizScore !== undefined || (caseRequired && caseScore !== undefined)){attempted = true;}
+if(quizPassed){moduleProgress = caseRequired ? 50 : 100;}
+if(quizPassed && (!caseRequired || casePassed)){
+moduleProgress = 100;
+completed++;
+}
+
+totalProgress += moduleProgress;
+});
+
+let assessmentScore = progress[role.assessment];
+let percentage = Math.round(totalProgress / role.modules.length);
+let assessmentText = percentage < 100 ? "Locked" : assessmentScore === undefined ? "Not Taken" : assessmentScore + "%";
+let status = "Not Started";
+
+if(percentage === 100 && Number(assessmentScore) >= 80){
+status = "Passed";
+}
+else if(percentage === 100){
+status = assessmentScore === undefined ? "Assessment Ready" : "Retake Needed";
+}
+else if(attempted){
+status = "In Progress";
+}
+
+return {completed:completed,percentage:percentage,assessmentText:assessmentText,status:status,assessmentScore:assessmentScore};
+}
+
+function getLearnerSummary(learner){
+let roles = adminRoleData.map(role => ({role:role,result:getRoleProgress(learner.progress || {}, role)}));
+let completed = roles.filter(item => item.result.status === "Passed").length;
+let hasAttention = roles.some(item => item.result.percentage === 100 && item.result.assessmentScore !== undefined && Number(item.result.assessmentScore) < 80);
+return {roles:roles,completed:completed,hasAttention:hasAttention};
+}
+
+function renderDashboard(){
+learnerStorage.saveActiveLearnerProgress();
+let learners = learnerStorage.getLearners();
+let completedPathways = 0;
+let passedAssessments = 0;
+let attentionLearners = 0;
+
+let rows = learners.map((learner, index) => {
+let summary = getLearnerSummary(learner);
+completedPathways += summary.completed;
+passedAssessments += summary.roles.filter(item => item.result.percentage === 100 && Number(item.result.assessmentScore) >= 80).length;
+if(summary.hasAttention){attentionLearners++;}
+let selectedRole = learner.selectedRole ? learner.selectedRole.toUpperCase() : "Not selected";
+let lastActive = learner.lastActive ? new Date(learner.lastActive).toLocaleString() : "Not recorded";
+
+let progressOpen = openLearnerEmail === learner.email;
+return '<tr><td><strong>' + learner.fullname + '</strong><br><span class="small">' + learner.email + '</span></td><td>' + selectedRole + '</td><td>' + summary.completed + ' of 4</td><td>' + lastActive + '</td><td><button type="button" aria-expanded="' + progressOpen + '" onclick="toggleLearnerProgress(' + index + ')">' + (progressOpen ? "Hide Progress &#9650;" : "View Progress &#9660;") + '</button><button type="button" class="delete-button" onclick="deleteLearnerAccount(\'' + learner.email + '\')">Delete Learner</button></td></tr>';
+}).join("");
+
+document.getElementById("totalLearners").innerText = learners.length;
+document.getElementById("completedPathways").innerText = completedPathways;
+document.getElementById("passedAssessments").innerText = passedAssessments;
+document.getElementById("attentionLearners").innerText = attentionLearners;
+document.getElementById("learnerTable").innerHTML = learners.length ? '<table><thead><tr><th>Learner</th><th>Selected Role</th><th>Completed Pathways</th><th>Last Active</th><th>Details</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">No learners have registered in this browser yet.</div>';
+}
+
+function toggleLearnerProgress(index){
+let learner = learnerStorage.getLearners()[index];
+if(!learner){return;}
+
+if(openLearnerEmail === learner.email){
+closeLearnerProgress();
+return;
+}
+
+openLearnerEmail = learner.email;
+renderDashboard();
+showLearner(learner);
+}
+
+function showLearner(learner){
+let summary = getLearnerSummary(learner);
+let learnerProgress = learner.progress || {};
+document.getElementById("learnerDetailsPanel").classList.add("open");
+document.getElementById("detailTitle").innerText = learner.fullname + " - Department Progress";
+document.getElementById("learnerDetails").className = "department-grid";
+document.getElementById("learnerDetails").innerHTML = summary.roles.map(item => {
+let badgeClass = item.result.status === "Passed" ? "passed" : item.result.status === "In Progress" || item.result.status === "Assessment Ready" || item.result.status === "Retake Needed" ? "attention" : "not-started";
+let moduleRows = item.role.modules.map((moduleId, moduleIndex) => {
+let caseRequired = moduleId !== "common_threats";
+let quizScore = learnerProgress[item.role.prefix + "_" + moduleId + "_quiz_score"];
+let caseScore = learnerProgress[item.role.prefix + "_" + moduleId + "_case_score"];
+let quizPassed = quizScore !== undefined && Number(quizScore) >= 80;
+let casePassed = caseScore !== undefined && Number(caseScore) >= 80;
+let moduleStatus = "Not Started";
+let moduleBadge = "not-started";
+
+if(quizPassed && (!caseRequired || casePassed)){
+moduleStatus = "Completed";
+moduleBadge = "passed";
+}
+else if(caseRequired && quizPassed){
+moduleStatus = "Case Study Needed";
+moduleBadge = "attention";
+}
+else if(quizScore !== undefined || (caseRequired && caseScore !== undefined)){
+moduleStatus = "Retake Needed";
+moduleBadge = "attention";
+}
+
+return '<tr><td>' + (moduleIndex + 1) + '. ' + item.role.moduleNames[moduleIndex] + '</td><td>' + (quizScore === undefined ? "-" : quizScore + "%") + '</td><td>' + (!caseRequired ? "Not required" : caseScore === undefined ? "-" : caseScore + "%") + '</td><td><span class="badge ' + moduleBadge + '">' + moduleStatus + '</span></td></tr>';
+}).join("");
+
+let detailsId = "details-" + item.role.prefix;
+return '<div class="department-card"><div class="department-summary"><div><h3>' + item.role.name + '</h3><p class="small">' + item.result.completed + ' of ' + item.role.modules.length + ' modules completed</p></div><div class="department-actions"><div><p class="small">Final assessment: <strong>' + item.result.assessmentText + '</strong></p><span class="badge ' + badgeClass + '">' + item.result.status + '</span></div><button type="button" class="details-toggle" aria-expanded="false" aria-controls="' + detailsId + '" onclick="toggleDepartmentDetails(this, \'' + detailsId + '\')">Open Details</button></div></div><div class="progress-track"><div class="progress-fill" style="width:' + item.result.percentage + '%"></div></div><div class="module-details" id="' + detailsId + '"><table class="module-table"><thead><tr><th>Module</th><th>Quiz Score</th><th>Case Study Score</th><th>Status</th></tr></thead><tbody>' + moduleRows + '</tbody></table></div></div>';
+}).join("");
+
+let selectedRole = (learner.selectedRole || "").toLowerCase();
+let selectedItem = summary.roles.find(item => item.role.name.toLowerCase() === selectedRole || item.role.prefix.toLowerCase() === selectedRole);
+if(selectedItem){
+let selectedDetails = document.getElementById("details-" + selectedItem.role.prefix);
+let selectedButton = document.querySelector('[aria-controls="details-' + selectedItem.role.prefix + '"]');
+if(selectedDetails){selectedDetails.classList.add("open");}
+if(selectedButton){
+selectedButton.innerText = "Close Details";
+selectedButton.setAttribute("aria-expanded", "true");
+}
+}
+
+document.getElementById("learnerDetailsPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function closeLearnerProgress(){
+openLearnerEmail = "";
+document.getElementById("learnerDetailsPanel").classList.remove("open");
+document.getElementById("detailTitle").innerText = "Learner Details";
+document.getElementById("learnerDetails").className = "empty";
+document.getElementById("learnerDetails").innerText = "Select a learner to inspect their department progress.";
+renderDashboard();
+}
+
+function toggleDepartmentDetails(button, detailsId){
+let details = document.getElementById(detailsId);
+let isOpen = details.classList.toggle("open");
+button.innerText = isOpen ? "Close Details" : "Open Details";
+button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+function deleteLearnerAccount(email){
+let learner = learnerStorage.getLearners().find(item => item.email === email);
+if(!learner){return;}
+pendingDeleteEmail = email;
+document.getElementById("deleteLearnerName").innerText = learner.fullname;
+document.getElementById("deleteModal").classList.add("open");
+}
+
+function closeDeleteModal(){
+pendingDeleteEmail = "";
+document.getElementById("deleteModal").classList.remove("open");
+}
+
+function confirmDeleteLearner(){
+if(!pendingDeleteEmail){return;}
+learnerStorage.deleteLearner(pendingDeleteEmail);
+closeDeleteModal();
+closeLearnerProgress();
+}
+
+window.addEventListener("storage", event => {
+if(event.key === "cyberTrainingLearners"){
+renderDashboard();
+}
+});
+
+renderDashboard();
+</script>
+</body>
+</html>

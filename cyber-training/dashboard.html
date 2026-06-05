@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f4f6f8;
+}
+
+.header{
+background:#166534;
+color:white;
+padding:22px 50px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h1{
+margin:0;
+font-size:30px;
+font-weight:700;
+letter-spacing:0;
+}
+
+.logout{
+color:white;
+text-decoration:none;
+font-weight:bold;
+font-size:16px;
+}
+
+.logout:hover{
+text-decoration:underline;
+text-underline-offset:6px;
+}
+
+.container{
+padding:40px;
+}
+
+.card{
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 4px 15px rgba(0,0,0,0.1);
+margin-bottom:30px;
+}
+
+.card h2{
+font-weight:700;
+letter-spacing:0;
+}
+
+.system-summary{
+display:grid;
+grid-template-columns:1.2fr repeat(4,1fr);
+gap:14px;
+align-items:stretch;
+}
+
+.summary-tile{
+background:#f9fafb;
+border-left:5px solid #166534;
+border-radius:12px;
+padding:18px;
+min-height:92px;
+}
+
+.summary-tile strong{
+display:block;
+font-size:14px;
+color:#166534;
+margin-bottom:8px;
+}
+
+.summary-tile span{
+display:block;
+font-size:21px;
+font-weight:bold;
+color:#111827;
+line-height:1.25;
+}
+
+.summary-tile small{
+display:block;
+margin-top:8px;
+color:#4b5563;
+line-height:1.4;
+}
+
+.summary-tile.low-risk{
+border-left-color:#16a34a;
+background:#f0fdf4;
+}
+
+.summary-tile.medium-risk{
+border-left-color:#f97316;
+background:#fff7ed;
+}
+
+.summary-tile.high-risk{
+border-left-color:#dc2626;
+background:#fef2f2;
+}
+
+.summary-tile.not-assessed{
+border-left-color:#6b7280;
+background:#f9fafb;
+}
+
+.dashboard-summary{
+display:grid;
+grid-template-columns:1.4fr 1fr;
+gap:20px;
+align-items:stretch;
+}
+
+.selected-pathway{
+background:#f0fdf4;
+border-left:6px solid #166534;
+padding:22px;
+border-radius:12px;
+}
+
+.selected-pathway h3{
+margin:0 0 8px;
+color:#166534;
+font-size:22px;
+}
+
+.selected-pathway p{
+margin:0 0 16px;
+color:#374151;
+line-height:1.5;
+}
+
+.overview-stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+
+.stat-box{
+background:#f9fafb;
+border-radius:10px;
+padding:16px;
+}
+
+.stat-box strong{
+display:block;
+color:#166534;
+font-size:14px;
+margin-bottom:6px;
+}
+
+.stat-box span{
+font-weight:bold;
+font-size:20px;
+color:#111827;
+}
+
+.role-overview-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:18px;
+margin-top:18px;
+}
+
+.overview-card{
+background:#f9fafb;
+border:2px solid transparent;
+border-radius:12px;
+padding:18px;
+}
+
+.overview-card h3{
+margin:0 0 10px;
+color:#111827;
+}
+
+.overview-card h3 a{
+color:inherit;
+text-decoration:none;
+}
+
+.overview-card p{
+margin:8px 0;
+color:#4b5563;
+font-size:15px;
+line-height:1.4;
+}
+
+.progress-track{
+height:12px;
+background:#e5e7eb;
+border-radius:20px;
+overflow:hidden;
+margin:12px 0 8px;
+}
+
+.progress-fill{
+height:100%;
+width:0%;
+background:#166534;
+border-radius:20px;
+transition:0.3s;
+}
+
+.progress-label{
+font-weight:bold;
+color:#166534;
+}
+
+.overview-card.hr{
+border-color:#bbf7d0;
+background:#f0fdf4;
+}
+
+.overview-card.hr.active{
+border-color:#166534;
+box-shadow:0 0 0 2px rgba(22,101,52,0.12);
+}
+
+.overview-card.hr h3,
+.overview-card.hr .progress-label{
+color:#166534;
+}
+
+.overview-card.hr .progress-fill{
+background:#166534;
+}
+
+.overview-card.finance{
+border-color:#fde68a;
+background:#fffbeb;
+}
+
+.overview-card.finance.active{
+border-color:#ca8a04;
+box-shadow:0 0 0 2px rgba(202,138,4,0.14);
+}
+
+.overview-card.finance h3,
+.overview-card.finance .progress-label{
+color:#92400e;
+}
+
+.overview-card.finance .progress-fill{
+background:#ca8a04;
+}
+
+.overview-card.it{
+border-color:#bfdbfe;
+background:#eff6ff;
+}
+
+.overview-card.it.active{
+border-color:#1e3a8a;
+box-shadow:0 0 0 2px rgba(30,58,138,0.12);
+}
+
+.overview-card.it h3,
+.overview-card.it .progress-label{
+color:#1e3a8a;
+}
+
+.overview-card.it .progress-fill{
+background:#1e3a8a;
+}
+
+.overview-card.operations{
+border-color:#fed7aa;
+background:#fff7ed;
+}
+
+.overview-card.operations.active{
+border-color:#7c2d12;
+box-shadow:0 0 0 2px rgba(124,45,18,0.14);
+}
+
+.overview-card.operations h3,
+.overview-card.operations .progress-label{
+color:#7c2d12;
+}
+
+.overview-card.operations p{
+color:#4b5563;
+}
+
+.overview-card.operations .progress-fill{
+background:#7c2d12;
+}
+
+.status-badge{
+display:inline-block;
+margin-top:10px;
+padding:7px 10px;
+border-radius:20px;
+font-size:13px;
+font-weight:bold;
+background:#e5e7eb;
+color:#374151;
+}
+
+.status-badge.not-started{
+background:#e5e7eb;
+color:#374151;
+}
+
+.status-badge.in-progress{
+background:#ffedd5;
+color:#9a3412;
+}
+
+.status-badge.complete{
+background:#dcfce7;
+color:#166534;
+}
+
+.status-badge.attention{
+background:#fee2e2;
+color:#991b1b;
+}
+
+.risk-badge{
+display:inline-block;
+margin-top:10px;
+margin-left:6px;
+padding:7px 10px;
+border-radius:20px;
+font-size:13px;
+font-weight:bold;
+background:#e5e7eb;
+color:#374151;
+}
+
+.risk-badge.low-risk{
+background:#dcfce7;
+color:#166534;
+}
+
+.risk-badge.medium-risk{
+background:#ffedd5;
+color:#9a3412;
+}
+
+.risk-badge.high-risk{
+background:#fee2e2;
+color:#991b1b;
+}
+
+.risk-badge.not-assessed{
+background:#e5e7eb;
+color:#374151;
+}
+
+.role-menu{
+position:relative;
+}
+
+.dropdown{
+position:absolute;
+top:100%;
+left:0;
+right:0;
+background:white;
+border:2px solid transparent;
+border-radius:0 0 12px 12px;
+box-shadow:0 8px 20px rgba(0,0,0,0.12);
+overflow:hidden;
+display:none;
+z-index:10;
+}
+
+.role-menu:hover .dropdown{
+display:block;
+}
+
+.dropdown a{
+display:block;
+padding:14px 16px;
+text-align:center;
+text-decoration:none;
+font-weight:bold;
+color:#166534;
+background:white;
+}
+
+.dropdown a:hover{
+background:#e8f5e9;
+}
+
+.dropdown a + a{
+border-top:2px solid transparent;
+}
+
+.overview-card.hr .dropdown,
+.overview-card.hr .dropdown a{
+background:#f0fdf4;
+color:#166534;
+}
+
+.overview-card.hr .dropdown{
+border-color:#bbf7d0;
+}
+
+.overview-card.hr .dropdown a + a{
+border-top-color:#bbf7d0;
+}
+
+.overview-card.hr.active .dropdown{
+border-color:#166534;
+}
+
+.overview-card.hr.active .dropdown a + a{
+border-top-color:#166534;
+}
+
+.overview-card.hr .dropdown a:hover{
+background:#dcfce7;
+}
+
+.overview-card.finance .dropdown,
+.overview-card.finance .dropdown a{
+background:#fffbeb;
+color:#92400e;
+}
+
+.overview-card.finance .dropdown{
+border-color:#fde68a;
+}
+
+.overview-card.finance .dropdown a + a{
+border-top-color:#fde68a;
+}
+
+.overview-card.finance.active .dropdown{
+border-color:#ca8a04;
+}
+
+.overview-card.finance.active .dropdown a + a{
+border-top-color:#ca8a04;
+}
+
+.overview-card.finance .dropdown a:hover{
+background:#fef3c7;
+}
+
+.overview-card.it .dropdown,
+.overview-card.it .dropdown a{
+background:#eff6ff;
+color:#1e3a8a;
+}
+
+.overview-card.it .dropdown{
+border-color:#bfdbfe;
+}
+
+.overview-card.it .dropdown a + a{
+border-top-color:#bfdbfe;
+}
+
+.overview-card.it.active .dropdown{
+border-color:#1e3a8a;
+}
+
+.overview-card.it.active .dropdown a + a{
+border-top-color:#1e3a8a;
+}
+
+.overview-card.it .dropdown a:hover{
+background:#dbeafe;
+}
+
+.overview-card.operations .dropdown,
+.overview-card.operations .dropdown a{
+background:#fff7ed;
+color:#7c2d12;
+}
+
+.overview-card.operations .dropdown{
+border-color:#fed7aa;
+}
+
+.overview-card.operations .dropdown a + a{
+border-top-color:#fed7aa;
+}
+
+.overview-card.operations.active .dropdown{
+border-color:#7c2d12;
+}
+
+.overview-card.operations.active .dropdown a + a{
+border-top-color:#7c2d12;
+}
+
+.overview-card.operations .dropdown a:hover{
+background:#ffedd5;
+}
+
+.module{
+background:#f9fafb;
+padding:20px;
+border-radius:10px;
+margin-top:15px;
+}
+
+.button{
+display:inline-block;
+margin-top:10px;
+padding:10px 20px;
+background:#166534;
+color:white;
+text-decoration:none;
+border-radius:8px;
+}
+
+.button:hover{
+background:#15803d;
+}
+
+@media(max-width:950px){
+.system-summary,
+.dashboard-summary,
+.role-overview-grid{
+grid-template-columns:1fr 1fr;
+}
+}
+
+@media(max-width:620px){
+.system-summary,
+.dashboard-summary,
+.role-overview-grid,
+.overview-stats{
+grid-template-columns:1fr;
+}
+
+.container{
+padding:20px;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>Cyber Risk Training Dashboard</h1>
+
+<a href="logout.html" class="logout">
+Logout
+</a>
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<h2 id="welcomeUser">
+Welcome
+</h2>
+
+<p>
+Your personalised cybersecurity awareness training portal.
+</p>
+
+<p>
+Choose the department that matches your job role. Your dashboard will track progress for each pathway, while keeping your selected role as the main focus.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>Select Your Role</h2>
+
+<p>
+Department pathway progress is shown below. Your selected role is highlighted.
+</p>
+
+<div class="role-overview-grid" id="roleOverviewGrid"></div>
+
+</div>
+
+<div class="card">
+
+<h2>System Summary</h2>
+
+<div class="system-summary">
+<div class="summary-tile">
+<strong>Selected Role</strong>
+<span id="systemSelectedRole">Not Selected</span>
+<small id="systemSelectedRoleNote">Choose your job role to personalise the training pathway.</small>
+</div>
+
+<div class="summary-tile">
+<strong>Current Progress</strong>
+<span id="systemProgress">0%</span>
+<small id="systemProgressNote">No pathway started yet.</small>
+</div>
+
+<div class="summary-tile">
+<strong>Assessment Status</strong>
+<span id="systemAssessment">Not Started</span>
+<small id="systemAssessmentNote">Assessment unlocks after all modules are complete.</small>
+</div>
+
+<div class="summary-tile" id="systemRiskTile">
+<strong>Risk Level</strong>
+<span id="systemRisk">Not Assessed</span>
+<small id="systemRiskNote">Complete quizzes to calculate risk.</small>
+</div>
+
+<div class="summary-tile">
+<strong>Next Module</strong>
+<span id="systemNextModule">Select Role</span>
+<small id="systemNextModuleNote">Start with your relevant department pathway.</small>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<script src="learner-storage.js"></script>
+<script>
+
+let name = localStorage.getItem("fullname");
+
+if(name){
+
+document.getElementById("welcomeUser").innerText =
+"Welcome, " + name;
+
+}
+
+const roleData = [
+{
+id:"hr",
+name:"HR",
+prefix:"hr",
+path:"hr/hr.html",
+assessment:"hr_assessment_score",
+modules:["common_threats","social_engineering","gdpr","passwords","software","ransomware","remote_working","incident_reporting","phishing","employee_data"],
+moduleNames:{
+common_threats:"Common Cyber Threats",
+social_engineering:"Social Engineering",
+gdpr:"Data Protection and GDPR Awareness",
+passwords:"Password and Authentication Security",
+software:"Safe Use of HR Software and Cloud Platforms",
+ransomware:"Ransomware Awareness",
+remote_working:"Remote Working Security",
+incident_reporting:"Incident Reporting Procedures",
+phishing:"Phishing and Email Scams",
+employee_data:"Secure Handling of Employee Data"
+}
+},
+{
+id:"finance",
+name:"Finance",
+prefix:"finance",
+path:"finance/finance.html",
+assessment:"finance_assessment_score",
+modules:["common_threats","bec","invoice_payment_fraud","phishing_attachments","payroll_security","passwords","financial_data_gdpr","ransomware","insider_threats","remote_working"],
+moduleNames:{
+common_threats:"Common Cyber Threats",
+bec:"Business Email Compromise (BEC)",
+invoice_payment_fraud:"Invoice and Payment Fraud",
+phishing_attachments:"Phishing and Malicious Attachments",
+payroll_security:"Payroll Security and Employee Data Protection",
+passwords:"Passwords, MFA and Account Security",
+financial_data_gdpr:"Financial Data Handling and GDPR",
+ransomware:"Ransomware and Malware Awareness",
+insider_threats:"Insider Threats in Finance",
+remote_working:"Secure Remote Working for Finance Staff"
+}
+},
+{
+id:"it",
+name:"IT",
+prefix:"IT",
+path:"it/it.html",
+assessment:"IT_assessment_score",
+modules:["common_threats","privileged_phishing","patch_vulnerability","network_monitoring","ransomware_response","pam_passwords","cloud_misconfiguration","malware_endpoint","insider_access","backup_recovery"],
+moduleNames:{
+common_threats:"Common Cyber Threats",
+privileged_phishing:"Phishing and Privileged Account Attacks",
+patch_vulnerability:"Patch Management and Vulnerability Security",
+network_monitoring:"Network Security and Monitoring",
+ransomware_response:"Ransomware Defence and Incident Response",
+pam_passwords:"Secure Passwords and Privileged Access Management",
+cloud_misconfiguration:"Cloud Security and Misconfiguration Risks",
+malware_endpoint:"Malware Analysis and Endpoint Security",
+insider_access:"Insider Threats and Access Abuse",
+backup_recovery:"Backup, Recovery and Business Continuity"
+}
+},
+{
+id:"operations",
+name:"Operations",
+prefix:"operations",
+path:"operations/operations.html",
+assessment:"operations_assessment_score",
+modules:["common_threats","phishing_disruption","supplier_fraud","ransomware_continuity","passwords_access","operational_systems","social_engineering","supply_chain","remote_device","incident_reporting"],
+moduleNames:{
+common_threats:"Common Cyber Threats",
+phishing_disruption:"Phishing and Operational Disruption",
+supplier_fraud:"Business Email and Supplier Fraud",
+ransomware_continuity:"Ransomware and Business Continuity",
+passwords_access:"Passwords and Secure Access",
+operational_systems:"Secure Use of Operational Systems",
+social_engineering:"Social Engineering Awareness",
+supply_chain:"Supply Chain Cybersecurity",
+remote_device:"Remote Working and Device Security",
+incident_reporting:"Incident Reporting and Response"
+}
+}
+];
+
+function setSelectedRole(role){
+localStorage.setItem("selectedRole", role);
+}
+
+function getRoleProgress(role){
+let totalProgress = 0;
+let completedModules = 0;
+let attemptedScores = [];
+let nextModule = null;
+
+role.modules.forEach(moduleId => {
+let caseRequired = moduleId !== "common_threats";
+let quizScore = localStorage.getItem(role.prefix + "_" + moduleId + "_quiz_score");
+let caseScore = localStorage.getItem(role.prefix + "_" + moduleId + "_case_score");
+let quizPassed = quizScore !== null && Number(quizScore) >= 80;
+let casePassed = caseScore !== null && Number(caseScore) >= 80;
+let moduleProgress = 0;
+
+if(quizPassed){moduleProgress = caseRequired ? 50 : 100;}
+if(quizPassed && (!caseRequired || casePassed)){moduleProgress = 100;}
+if(moduleProgress === 100){completedModules++;}
+if(moduleProgress < 100 && nextModule === null){
+nextModule = moduleId;
+}
+
+totalProgress += moduleProgress;
+
+if(quizScore !== null){attemptedScores.push(Number(quizScore));}
+if(caseRequired && caseScore !== null){attemptedScores.push(Number(caseScore));}
+});
+
+let progress = Math.round(totalProgress / role.modules.length);
+let assessmentScore = localStorage.getItem(role.assessment);
+let assessmentText = "Locked";
+let assessmentClass = "not-started";
+
+if(progress === 100 && assessmentScore !== null){
+assessmentText = Number(assessmentScore) >= 80 ? "Passed" : "Retake Needed";
+assessmentClass = Number(assessmentScore) >= 80 ? "complete" : "attention";
+}
+else if(progress === 100){
+assessmentText = "Unlocked";
+assessmentClass = "in-progress";
+}
+
+let statusText = "Not Started";
+let statusClass = "not-started";
+
+if(progress > 0 && progress < 100){
+statusText = "In Progress";
+statusClass = "in-progress";
+}
+else if(progress === 100 && assessmentScore === null){
+statusText = "Assessment Ready";
+statusClass = "in-progress";
+}
+else if(progress === 100 && assessmentScore !== null && Number(assessmentScore) >= 80){
+statusText = "Completed";
+statusClass = "complete";
+}
+else if(attemptedScores.some(score => score < 80)){
+statusText = "Review Needed";
+statusClass = "attention";
+}
+
+let recommendation = "Start";
+
+if(progress > 0 && progress < 100){
+recommendation = "Continue";
+}
+else if(progress === 100 && assessmentScore === null){
+recommendation = "Take Assessment";
+}
+else if(assessmentScore !== null && Number(assessmentScore) < 80){
+recommendation = "Retake";
+}
+else if(assessmentScore !== null && Number(assessmentScore) >= 80){
+recommendation = "Passed";
+}
+
+let riskLevel = "Not Assessed";
+let riskClass = "not-assessed";
+let riskNote = "Complete quizzes to calculate risk.";
+
+if(attemptedScores.length > 0){
+let averageScore = Math.round(attemptedScores.reduce((total, score) => total + score, 0) / attemptedScores.length);
+
+if(averageScore >= 80){
+riskLevel = "Low";
+riskClass = "low-risk";
+riskNote = "Scores show good awareness in this pathway.";
+}
+else if(averageScore >= 50){
+riskLevel = "Medium";
+riskClass = "medium-risk";
+riskNote = "Some answers show training gaps to review.";
+}
+else{
+riskLevel = "High";
+riskClass = "high-risk";
+riskNote = "Low scores suggest this pathway needs attention.";
+}
+}
+
+if(assessmentScore !== null && Number(assessmentScore) < 80){
+riskLevel = "Medium";
+riskClass = "medium-risk";
+riskNote = "Assessment was attempted but not passed yet.";
+}
+
+return {
+progress,
+completedModules,
+assessmentText,
+assessmentClass,
+statusText,
+statusClass,
+recommendation,
+riskLevel,
+riskClass,
+riskNote,
+nextModule
+};
+}
+
+function renderSystemSummary(selectedRole, selectedProgressData){
+let roleText = "Not Selected";
+let roleNote = "Choose your job role to personalise the training pathway.";
+let progressText = "0%";
+let progressNote = "No pathway started yet.";
+let assessmentText = "Not Started";
+let assessmentNote = "Assessment unlocks after all modules are complete.";
+let riskText = "Not Assessed";
+let riskNote = "Complete quizzes to calculate risk.";
+let riskClass = "summary-tile not-assessed";
+let nextModuleText = "Select Role";
+let nextModuleNote = "Start with your relevant department pathway.";
+
+if(selectedRole){
+roleText = selectedRole.name;
+roleNote = "Dashboard focus is set to your selected job role.";
+progressText = selectedProgressData.progress + "%";
+progressNote = selectedProgressData.completedModules + " of " + selectedRole.modules.length + " modules complete.";
+assessmentText = selectedProgressData.assessmentText;
+
+if(selectedProgressData.progress === 100){
+assessmentNote = "All modules are complete. Assessment is ready or already attempted.";
+}
+
+riskText = selectedProgressData.riskLevel;
+riskNote = selectedProgressData.riskNote;
+riskClass = "summary-tile " + selectedProgressData.riskClass;
+
+if(selectedProgressData.nextModule){
+nextModuleText = selectedRole.moduleNames[selectedProgressData.nextModule];
+nextModuleNote = "Continue this module to move the pathway forward.";
+}
+else if(selectedProgressData.assessmentText === "Passed"){
+nextModuleText = "Training Complete";
+nextModuleNote = "This selected pathway has been completed successfully.";
+}
+else{
+nextModuleText = "Final Assessment";
+nextModuleNote = "All modules are complete. Take or retake the assessment.";
+}
+}
+
+document.getElementById("systemSelectedRole").innerText = roleText;
+document.getElementById("systemSelectedRoleNote").innerText = roleNote;
+document.getElementById("systemProgress").innerText = progressText;
+document.getElementById("systemProgressNote").innerText = progressNote;
+document.getElementById("systemAssessment").innerText = assessmentText;
+document.getElementById("systemAssessmentNote").innerText = assessmentNote;
+document.getElementById("systemRisk").innerText = riskText;
+document.getElementById("systemRiskNote").innerText = riskNote;
+document.getElementById("systemRiskTile").className = riskClass;
+document.getElementById("systemNextModule").innerText = nextModuleText;
+document.getElementById("systemNextModuleNote").innerText = nextModuleNote;
+}
+
+function renderTrainingOverview(){
+let selectedRoleId = localStorage.getItem("selectedRole");
+let selectedRole = roleData.find(role => role.id === selectedRoleId);
+let roleGrid = document.getElementById("roleOverviewGrid");
+let selectedProgressData = selectedRole ? getRoleProgress(selectedRole) : null;
+
+roleGrid.innerHTML = "";
+
+roleData.forEach(role => {
+let progress = getRoleProgress(role);
+let activeClass = selectedRoleId === role.id ? " active" : "";
+
+roleGrid.innerHTML +=
+'<div class="overview-card role-menu ' + role.id + activeClass + '">'
++'<h3><a href="' + role.path + '" onclick="setSelectedRole(\'' + role.id + '\')">' + role.name + '</a></h3>'
++'<div class="progress-track"><div class="progress-fill" style="width:' + progress.progress + '%"></div></div>'
++'<div class="progress-label">' + progress.progress + '% Complete</div>'
++'<p>' + progress.completedModules + ' of ' + role.modules.length + ' modules complete</p>'
++'<span class="status-badge ' + progress.statusClass + '">' + progress.statusText + '</span>'
++'<span class="risk-badge ' + progress.riskClass + '">Risk: ' + progress.riskLevel + '</span>'
++'<div class="dropdown">'
++'<a href="' + role.path + '" onclick="setSelectedRole(\'' + role.id + '\')">Modules</a>'
++'<a href="' + role.id + '/' + role.id + '-assessment.html" onclick="setSelectedRole(\'' + role.id + '\')">' + role.name + ' Assessment</a>'
++'</div>'
++'</div>';
+});
+
+renderSystemSummary(selectedRole, selectedProgressData);
+}
+
+renderTrainingOverview();
+
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Finance Module</title>
+<link rel="stylesheet" href="../threat-lesson-visuals.css">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;}
+.header{background:#ca8a04;color:white;padding:20px 50px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1000;}
+.header h1{margin:0;}
+.header a{color:white;text-decoration:none;font-weight:bold;}
+.header a:hover{text-decoration:underline;text-underline-offset:6px;}
+.home-icon{display:flex;align-items:center;line-height:1;position:relative;padding-bottom:6px;} .home-icon::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:white;border-radius:2px;opacity:0;transition:0.2s;} .home-icon:hover::after{opacity:1;}
+.nav{display:flex;gap:25px;align-items:center;}
+.container{width:85%;max-width:1000px;margin:40px auto;}
+.module-list-arrow{position:fixed;top:128px;left:clamp(18px,5vw,82px);display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#ca8a04;color:white;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.16);transition:0.2s;z-index:5;}
+.module-list-arrow:hover{background:#eab308;transform:translateX(-4px);}
+.module-list-arrow svg{width:28px;height:28px;}
+.card{background:white;padding:30px;border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1);margin-bottom:25px;}
+#lessonCard{max-height:620px;overflow-y:auto;}
+h2{color:#ca8a04;}
+.module-title{font-size:30px;margin-top:0;}
+p,li{font-size:17px;line-height:1.6;color:#333;}
+.question{background:#f9fafb;padding:18px;border-radius:10px;margin-bottom:18px;}
+.questions-scroll{max-height:620px;overflow-y:auto;padding-right:12px;margin-top:20px;}
+.question h3{margin-top:0;color:#ca8a04;}
+label{display:block;margin:8px 0;font-size:16px;}
+.answer-correct{color:#ca8a04;font-weight:bold;}
+.answer-correct::after{content:" \2713";}
+.answer-wrong{color:#b91c1c;font-weight:bold;}
+.answer-wrong::after{content:" \2715";}
+button{background:#ca8a04;color:white;border:none;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;}
+button:hover{background:#eab308;}
+.result{font-size:20px;font-weight:bold;color:#ca8a04;margin-top:25px;}
+.bottom-bar{display:flex;justify-content:flex-start;align-items:center;gap:20px;margin-top:25px;}
+.locked-button,.unlocked-button{color:white !important;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;transition:0.3s;display:inline-block;}
+.locked-button:visited,.locked-button:active,.locked-button:hover,.unlocked-button:visited,.unlocked-button:active,.unlocked-button:hover{color:white !important;text-decoration:none;}
+.locked-button{background:#9ca3af;}
+.unlocked-button{background:#ca8a04;cursor:pointer;}
+.unlocked-button:hover{background:#eab308;}
+</style>
+</head>
+<body>
+<div class="header">
+<h1 id="pageTitle">Finance Module</h1>
+<div class="nav">
+<a href="finance.html">Back to Finance Modules</a>
+<a href="../dashboard.html"><span class="home-icon" title="Homepage" aria-label="Homepage"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6h-6v6H3.5a.5.5 0 0 1-.5-.5v-9.7z" fill="currentColor"/></svg></span></a>
+<a href="../logout.html">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<a class="module-list-arrow" href="finance.html" title="Back to Finance Modules" aria-label="Back to Finance Modules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3 8 12l6.7 6.7-1.4 1.4L5.2 12l8.1-8.1 1.4 1.4z" fill="currentColor"/></svg></a>
+<div class="card" id="lessonCard"></div>
+<div class="card">
+<h2>Knowledge Check</h2>
+<p id="quizInstruction">Answer the questions below to continue to the case study.</p>
+<div class="questions-scroll">
+<form id="quizForm"></form>
+</div>
+<div class="bottom-bar">
+<button type="button" onclick="checkQuiz()">Submit Answers</button>
+<a id="nextSection" class="locked-button" href="javascript:void(0)">Move on to Case Study</a>
+</div>
+<div id="result" class="result"></div>
+</div>
+</div>
+
+<script src="../learner-storage.js"></script>
+<script src="../threat-lesson-visuals.js"></script>
+<script src="finance-data.js"></script>
+<script>
+function shuffleQuestionOptions(){
+document.querySelectorAll(".question").forEach(question => {
+let labels = Array.from(question.querySelectorAll("label"));
+for(let i = labels.length - 1; i > 0; i--){
+let j = Math.floor(Math.random() * (i + 1));
+[labels[i], labels[j]] = [labels[j], labels[i]];
+}
+labels.forEach(label => question.appendChild(label));
+});
+}
+
+window.addEventListener("DOMContentLoaded", shuffleQuestionOptions);
+
+const moduleId = new URLSearchParams(window.location.search).get("module") || "bec";
+const moduleData = financeTrainingData[moduleId] || financeTrainingData.bec;
+const quizOnlyModule = moduleId === "common_threats";
+const caseStudiesUnlockedForReview = false;
+localStorage.setItem("finance_" + moduleId + "_started", "true");
+learnerStorage.saveActiveLearnerProgress();
+
+if(quizOnlyModule){
+document.getElementById("quizInstruction").innerText = "Answer the questions below. You need 80% or higher to complete this module.";
+document.getElementById("nextSection").innerText = "Complete the Quiz";
+}
+
+document.title = moduleData.title;
+document.getElementById("pageTitle").innerText = moduleData.title;
+
+const lessonExpansions = {
+common_threats:"Cybersecurity awareness is not only about recognising technical terms. Staff should understand how an attack may begin, what warning signs may appear during normal work and when to stop and report a concern. Quick reporting gives security teams more time to investigate and reduce the impact.",
+bec:"Business email compromise relies on trust, urgency and authority. Payment instructions, supplier changes and requests from senior staff should be independently verified through approved channels, especially when a message asks someone to skip a normal approval step.",
+invoice_payment_fraud:"A realistic-looking invoice can still be fraudulent. Finance staff should compare invoices against trusted records, verify changed bank details independently and pause processing when the sender domain, urgency or payment instructions do not match the usual process.",
+phishing_attachments:"Finance teams frequently receive spreadsheets, reports and invoices, making attachments a useful lure for attackers. Unexpected files and requests to enable macros or content should be treated as warning signs and checked through an approved channel before opening.",
+payroll_security:"Payroll records combine personal information with financial details, so incorrect changes can harm both the employee and the organisation. Identity checks, approved forms, limited access and audit records help ensure that salary changes are genuine and traceable.",
+passwords:"Finance accounts may provide access to payments, payroll and supplier records. A unique password and MFA should protect each account. If login details may have been exposed, staff should deny unexpected prompts, report the issue and follow the password-reset process quickly.",
+financial_data_gdpr:"Financial records may contain personal, commercially sensitive and payment-related data. Staff should use approved storage, apply least privilege and review recipients carefully. Access should be removed when it is no longer needed, not left open indefinitely.",
+ransomware:"Ransomware can delay payroll, payments and reporting deadlines. Safe document handling is a key defence because malicious code may be hidden inside convincing finance files. Staff should report warning signs quickly and leave containment and recovery to approved response teams.",
+insider_threats:"Insider risk includes deliberate misuse and accidental actions by people who already have access. Segregation of duties, access reviews and monitoring make unusual activity easier to detect while reducing the chance that one account can control an entire payment process.",
+remote_working:"Sensitive finance activity should only take place through approved secure access. Public networks, visible screens and unmanaged devices can expose banking or payroll work. Staff should use protected devices, VPN where required and MFA for remote sessions."
+};
+
+let lessonHtml = "<h2 class='module-title'>" + moduleData.moduleTitle + "</h2>";
+lessonHtml += getRoleLessonImage("finance", moduleId);
+lessonHtml += "<p>" + lessonExpansions[moduleId] + "</p>";
+moduleData.sections.forEach(section => {
+lessonHtml += "<h2>" + section[0] + "</h2>";
+lessonHtml += "<p>" + section[1] + "</p>";
+if(moduleId === "common_threats"){lessonHtml += getThreatLessonVisual(section[0]);}
+});
+if(moduleData.scenario){lessonHtml += getRoleLessonFlow("finance", moduleId);}
+lessonHtml += "<h2>" + moduleData.pointsTitle + "</h2><ul>";
+moduleData.points.forEach(point => { lessonHtml += "<li>" + point + "</li>"; });
+lessonHtml += "</ul>";
+document.getElementById("lessonCard").innerHTML = lessonHtml;
+
+let quizHtml = "";
+moduleData.quiz.forEach((question, index) => {
+quizHtml += '<div class="question"><h3>' + (index + 1) + '. ' + question[0] + '</h3>';
+quizHtml += '<label><input type="radio" name="q' + (index + 1) + '" value="correct"> ' + question[1] + '</label>';
+quizHtml += '<label><input type="radio" name="q' + (index + 1) + '" value="wrong"> ' + question[2] + '</label>';
+quizHtml += '<label><input type="radio" name="q' + (index + 1) + '" value="wrong"> ' + question[3] + '</label>';
+quizHtml += '</div>';
+});
+document.getElementById("quizForm").innerHTML = quizHtml;
+resetFailedQuizRetake();
+restoreSavedQuizAnswers();
+unlockCaseStudyForReview();
+
+function unlockCaseStudyForReview(){
+if(!caseStudiesUnlockedForReview || quizOnlyModule){return;}
+let nextButton = document.getElementById("nextSection");
+nextButton.href = "finance-case.html?module=" + moduleId;
+nextButton.innerText = "View Case Study";
+nextButton.classList.remove("locked-button");
+nextButton.classList.add("unlocked-button");
+}
+
+function applyQuizFeedback(revealAllAnswers){
+let total = moduleData.quiz.length;
+for(let i = 1; i <= total; i++){
+let answers = document.querySelectorAll('input[name="q' + i + '"]');
+answers.forEach(answer => {
+let label = answer.parentElement;
+label.classList.remove("answer-correct");
+label.classList.remove("answer-wrong");
+if(answer.checked && answer.value === "correct"){
+label.classList.add("answer-correct");
+}
+if(revealAllAnswers && answer.value === "correct"){
+label.classList.add("answer-correct");
+}
+if(revealAllAnswers && answer.checked && answer.value !== "correct"){
+label.classList.add("answer-wrong");
+}
+});
+}
+}
+function resetFailedQuizRetake(){
+let savedScore = localStorage.getItem("finance_" + moduleId + "_quiz_score");
+let attempts = Number(localStorage.getItem("finance_" + moduleId + "_quiz_attempts") || "0");
+if(savedScore !== null && Number(savedScore) < 80 && attempts >= 3){
+localStorage.removeItem("finance_" + moduleId + "_quiz_score");
+localStorage.removeItem("finance_" + moduleId + "_quiz_attempts");
+localStorage.removeItem("finance_" + moduleId + "_quiz_answers");
+}
+}
+function restoreSavedQuizAnswers(){
+let savedScore = localStorage.getItem("finance_" + moduleId + "_quiz_score");
+let savedAnswers = JSON.parse(localStorage.getItem("finance_" + moduleId + "_quiz_answers") || "[]");
+
+if(savedScore === null){return;}
+
+let score = Number(savedScore);
+let total = moduleData.quiz.length;
+let correctCount = Math.round((score / 100) * total);
+
+for(let i = 1; i <= total; i++){
+let savedAnswer = savedAnswers[i - 1];
+let answers = document.querySelectorAll('input[name="q' + i + '"]');
+
+answers.forEach(answer => {
+let answerText = answer.parentElement.innerText.trim();
+if(answerText === savedAnswer){
+answer.checked = true;
+}
+});
+}
+
+let attemptKey = "finance_" + moduleId + "_quiz_attempts";
+let attempts = Number(localStorage.getItem(attemptKey) || "0");
+applyQuizFeedback(score < 80 && attempts >= 3);
+
+document.getElementById("result").innerText =
+"Previous result: " + correctCount + " out of " + total + " (" + score + "%)";
+
+let nextButton = document.getElementById("nextSection");
+
+if(score >= 80){
+if(quizOnlyModule){localStorage.setItem("finance_" + moduleId + "_progress", "100");}
+nextButton.href = quizOnlyModule ? "finance.html" : "finance-case.html?module=" + moduleId;
+nextButton.innerText = quizOnlyModule ? "Back to Finance Modules" : "Review Case Study";
+nextButton.classList.remove("locked-button");
+nextButton.classList.add("unlocked-button");
+}
+else{
+nextButton.href = "javascript:void(0)";
+nextButton.classList.remove("unlocked-button");
+nextButton.classList.add("locked-button");
+}
+}
+
+function showQuestionWarning(){
+let existingWarning = document.getElementById("questionWarning");
+if(existingWarning){existingWarning.remove();}
+
+let warning = document.createElement("div");
+warning.id = "questionWarning";
+warning.innerText = "Please answer all questions before moving on.";
+warning.style.position = "fixed";
+warning.style.top = "24px";
+warning.style.left = "50%";
+warning.style.transform = "translateX(-50%)";
+warning.style.background = "#fee2e2";
+warning.style.color = "#991b1b";
+warning.style.border = "1px solid #fecaca";
+warning.style.borderLeft = "6px solid #dc2626";
+warning.style.padding = "14px 22px";
+warning.style.borderRadius = "10px";
+warning.style.boxShadow = "0 8px 24px rgba(0,0,0,0.18)";
+warning.style.fontWeight = "bold";
+warning.style.zIndex = "9999";
+document.body.appendChild(warning);
+
+setTimeout(function(){
+if(warning){warning.remove();}
+}, 3000);
+}
+function checkQuiz(){
+let score = 0;
+let total = moduleData.quiz.length;
+let selectedAnswers = [];
+
+for(let i = 1; i <= total; i++){
+let selectedAnswer = document.querySelector('input[name="q' + i + '"]:checked');
+if(!selectedAnswer){
+showQuestionWarning();
+return;
+}
+}
+for(let i = 1; i <= total; i++){
+let answers = document.querySelectorAll('input[name="q' + i + '"]');
+let selected = document.querySelector('input[name="q' + i + '"]:checked');
+
+
+
+if(selected){selectedAnswers.push(selected.parentElement.innerText.trim());}
+if(selected && selected.value === "correct"){score++;}
+}
+
+let percentage = Math.round((score / total) * 100);
+localStorage.setItem("finance_" + moduleId + "_quiz_score", percentage);
+localStorage.setItem("finance_" + moduleId + "_quiz_answers", JSON.stringify(selectedAnswers));
+document.getElementById("result").innerText = "You scored " + score + " out of " + total + " (" + percentage + "%)";
+
+let attemptKey = "finance_" + moduleId + "_quiz_attempts";
+let attempts = Number(localStorage.getItem(attemptKey) || "0") + 1;
+localStorage.setItem(attemptKey, attempts);
+
+if(percentage >= 80){
+localStorage.removeItem(attemptKey);
+applyQuizFeedback(false);
+}
+else if(attempts < 3){
+applyQuizFeedback(false);
+document.getElementById("result").innerText += " - Try again. Attempt " + attempts + " of 3.";
+}
+else{
+applyQuizFeedback(true);
+document.getElementById("result").innerText += " - Answers are now shown. Retake this section and aim for 80%.";
+}
+
+let nextButton = document.getElementById("nextSection");
+
+if(percentage >= 80){
+let currentProgress = Number(localStorage.getItem("finance_" + moduleId + "_progress")) || 0;
+let passedProgress = quizOnlyModule ? 100 : 50;
+if(currentProgress < passedProgress){localStorage.setItem("finance_" + moduleId + "_progress", String(passedProgress));}
+nextButton.href = quizOnlyModule ? "finance.html" : "finance-case.html?module=" + moduleId;
+nextButton.innerText = quizOnlyModule ? "Back to Finance Modules" : "Move on to Case Study";
+nextButton.classList.remove("locked-button");
+nextButton.classList.add("unlocked-button");
+}
+else{
+document.getElementById("result").innerText += quizOnlyModule ? " - You need 80% to complete this module." : " - You need 80% to move on to the case study.";
+nextButton.href = "javascript:void(0)";
+nextButton.classList.remove("unlocked-button");
+nextButton.classList.add("locked-button");
+}
+unlockCaseStudyForReview();
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,235 @@
+<!DOCTYPE html> <!-- tells the browser the document is using html5-->
+<html> <!--starts the webpage-->
+<head> <!-- information about the page-->
+<title>Cyber Risk Training Portal</title> <!--browser tab title-->
+
+<style> /*starts the css section styling */
+body{  /* body{ is a css selector that establishes that everything inside the page is affected by these styles*/ 
+margin:0; /* gets rid of white space around the edges of the webpage*/
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#052e16,#166534); /*controls colour of background, linear gradient makes it look smooth, 135deg controls direction of the gradient*/
+height:100vh; /* makes page height fill the screen, vh is viewpoint height, 100vh is the visible screen height*/
+display:flex; /* turns the body into a flexbox container, flexbox helps to position/center items easily */
+justify-content:center; /* centers the content horizontally. andything in the body goes from left to right */
+align-items:center; /* content is centered vertically anything inside body is moved to the middle from top to bottom */
+} /*closes body*/
+
+.container{ /*container styles the main container that holds the page content*/
+display:flex; /* make sthe container use flexbox layout where items sit next to each other horizontally*/
+align-items:center; /*vertically aligns everything in the middle*/
+gap:70px; /* adds space between the items in the container , the text and login box are separated by 70 pixels*/
+max-width:1100px; /* to prevent the container becoming too wide on large screens, makes the website look neat*/
+padding:40px; /* adds space inside the container around the edges to make the content not touch borders*/
+}
+
+.left{ /* styling for left side of the page */
+color:white;  /* makes all the text inside .left white*/
+max-width:550px; /* makes paragraphs easier to read and prevents the text area becoming too wide. 500 pixels*/
+}
+
+.left h1{ /* styles the main heading 1 inside the left section */
+font-size:52px; /* sizing for the heading*/
+margin-bottom:15px; /* 15 pixels space underneath the heading */
+}
+
+.left h2{ /* styles the subheading*/
+font-size:28px; /*size of the subheading*/
+color:#86efac; /* makes the text colour a light green*/
+margin-bottom:25px; /* 25 pixel space underneath the subheading*/
+}
+
+.left p{ /* styling for the paragraph within the left section */
+font-size:18px; /* makes the paragraph text large */
+line-height:1.7; /* adds a vertical spacing between the lines of text, making the paragraph clear to read*/
+}
+
+.login-box{ /* styling for the login box*/ 
+background:white; /* background login box is white*/
+padding:40px; /* space within the login box, stops text/buttons touching the edges*/
+width:380px; /*sets the width of the login box to 280 pixels*/
+border-radius:18px; /* rounds the corners of the box. */
+box-shadow:0 10px 35px rgba(0,0,0,0.35); /* further formatting, creates a shadow behind the login box, rgba is a black shadow with transparenc*/
+}
+
+.login-box h3{ /* this is the styling for the heading in the login box*/
+text-align:center;/* centers the heading*/
+font-size:30px; /* makes the heading size larger, 30 pixels*/
+margin-bottom:10px; /* adds space underneath the heading*/
+color:#166534; /* colour of heading*/
+}
+
+.login-box p{ /* this is the styling for the paragraph in the login box*/
+text-align:center; /* centers the paragraph*/
+color:gray; 
+margin-bottom:25px; /* adds spcae underneath the heading*/
+}
+
+input{ /* this styles the input boxes on the page */
+width:100%; /* for the width of the input box */
+padding:13px; /* For space within the input box, adds space underneath the input box */
+margin-bottom:15px; /* adds 15 pixel worth of space underneath the input box */
+border:1px solid #ccc; /* creates a border around the input, 1 pixel thin border, and a solid line */
+border-radius:8px; /* rounds the box corners*/
+box-sizing:border-box; /* makes padding and border stay inside the width to keep layout neat */ 
+}
+
+button{ /* This is for styling the buttons on the page */
+width:100%; 
+padding:13px; 
+background:#166534;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer; /* changes the mouse cursor to a hand when hovering over the button. making the user aware its clickable.*/
+}
+
+button:hover{ /* This changes the button when the mouse hovers over it, it will become a different colour*/
+background:#15803d;
+}
+
+.create{ /* this is the styling for the class name 'create' for making an account */
+display:block; /* allows spacing, positioning and alignment to work more effectively */
+text-align:center;
+margin-top:20px;
+text-decoration:none;
+font-weight:bold;
+color:#166534;
+}
+
+.create:hover{ /* changes the colour of the create account when its hovered over */ 
+color:#15803d;
+}
+
+/*creates a full loading screen page */ 
+.loading-screen{  
+position:fixed; /* keeps the loading screen fixed on the screen even if the page scrolls.
+top:0; /* places the loading screen at the top of the left corner */
+left:0; /* places the loading screen at the top of left corner */
+width:100%;
+height:100%;
+background:#052e16;
+display:none; /* hides the loading screen until needed */
+justify-content:center; /* centers the item horizontally */
+align-items:center;
+flex-direction:column; /* stacks the items vertically */ 
+color:white;
+font-size:20px;
+z-index:999; /*places the loading screen above everything else*/
+}
+
+.spinner{ /*creates the spinning loading circle*/
+border:6px solid #14532d; /* creates a thick dark border */
+border-top:6px solid #86efac; /*makes the top part lighter*/
+border-radius:50%;  /* turns the square into a circle */
+width:50px; /* sets spinner width */ 
+height:50px; /* sets spinner height */
+animation:spin 1s linear infinite; /* makes the spinner rotate continuoulsly, 1s is 1 second, linear is the smooth speed, and infinite is continuous */
+margin-bottom:15px;
+}
+
+@keyframes spin{ /* defines the spinning animation @keframes is a CSS rule used to create animations. in this case spin*/
+0%{transform:rotate(0deg);} /* starts with no rotation 0% */ 
+100%{transform:rotate(360deg);} /*end point, rotates the circle fully around */
+}
+</style> <!--ends the CSS section styling--> 
+</head> <!-- ends webpage header section which contains webpage info and styling-->
+
+<body>  <!-- starts the visible part of the webpage everything inside the boy appears on screen-->
+
+<div class="container"> <!--div creates the sections/containers, container is a class that styles certain sections-->
+
+<div class="left"> <!--creates a container section on the webpage to style and position its content on the left-->
+
+<h1>Cyber Risk Training Portal</h1> <!--h1 is a min heading-->
+
+<h2>Learn. Detect. Defend.</h2> <!--h2 is  sub/smaller heading-->
+
+<p> <!--p is for paragraph text-->
+This platform delivers tailored cybersecurity awareness training
+for different organisational roles using real world incidents,
+interactive simulations and threat scenarios.
+</p>
+
+<p>
+Building Human Resilience Against Cyber Threats.
+</p>
+
+</div>
+
+<div class="login-box"> <!--creates a section called login box, the class connects to css styling-->
+
+<h3>Login</h3>
+
+<p>Access your personal training account</p>
+
+<form onsubmit="loginUser(event)">  <!--starts a form, forms will collect user inpit. onsubmit is fpor when the user presses the login button . the javascript function loginUser will run-->
+<!--creates the input field for the users email, type enables email validation, id is a input unique identifier, placeholder shows helper text-->
+<input  
+type="email" 
+id="loginEmail" 
+placeholder="Email Address"
+required>
+<!--password input box, type password will hide password with dots, id is an input unique identifier, placeholder shows the helper tag password-->
+<input
+type="password"
+id="loginPassword"
+placeholder="Password"
+required>
+<!--login button, type submit tells makes the button submit the form-->
+<button type="submit">
+Login
+</button>
+
+</form> <!--ends the form section-->
+<!--Clickable link, a is an anchor tag for a hyperlink, href takes browser to right page. class create applies the css class called create-->
+<a href="register.html" class="create"> 
+Create an Account
+</a>
+
+</div> <!-- ends login box container-->
+
+</div> <!--part of a new section-->
+<!--Javascript login system-->
+<div id="loading" class="loading-screen"> <!--creates the section for the loading screen. loading id used to show/hide loading screen-->
+<div class="spinner"></div> <!--creates the spinning loading circle-->
+<p>Logging you in...</p>
+</div>
+
+<script src="learner-storage.js"></script>
+<script> /* start of the javascript section*/
+function loginUser(event){  /*creates a javascript function called loginUser, function runs when form is submitted*/
+event.preventDefault(); /*this event prevents the form from being automatically refreshed once it is submitted*/
+
+let enteredEmail = document.getElementById("loginEmail").value;/*this line stores users typped email*/
+let enteredPassword = document.getElementById("loginPassword").value;/*this line store users typed password*/
+
+if(enteredEmail === "admin@cybertraining.local" && enteredPassword === "Admin123"){
+sessionStorage.setItem("adminLoggedIn", "true");
+document.getElementById("loading").style.display = "flex";
+
+setTimeout(function(){
+window.location.href = "admin-dashboard.html";
+}, 1500);
+
+return;
+}
+
+if(learnerStorage.loginLearner(enteredEmail, enteredPassword)){ /* checks whether the entered account exists and loads that learner's saved progress */
+
+document.getElementById("loading").style.display = "flex"; /*this shows the loading screen*/
+
+setTimeout(function(){ /*javascript timing function. makes it wait a certain time before running the code*/ 
+window.location.href = "dashboard.html"; /* this changes the webpage and will open up the dashboard html page*/
+}, 1500); /*this is the milliseconds. the loadiung page will appear briefly*/
+
+}
+else{ /*if the password/email is incorrect */
+alert("Incorrect email or password"); /* popup message appear incorrect email/password*/
+}
+
+}
+</script> <!--ends javascript section-->
+
+</body> <!--ends webpage body-->
+</html><!--closes html doc-->
